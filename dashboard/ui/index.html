@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlowForge</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div id="ff-app">
+  <aside id="ff-sidebar">
+    <div class="ff-brand">
+      <span class="ff-logo">◈</span>
+      <div><strong>FlowForge</strong><small id="ff-agents">боты…</small></div>
+    </div>
+    <div class="ff-side-actions">
+      <button type="button" id="ff-new" class="ff-btn secondary">+ Новая</button>
+      <button type="button" id="ff-template" class="ff-btn ghost">Шаблон</button>
+    </div>
+    <ul id="ff-flow-list" class="ff-flow-list"></ul>
+    <p class="ff-side-foot">Цепочки живут в plugin-data/flowforge. Запуск в чате через <code>/flow run &lt;имя&gt; &lt;задача&gt;</code>.</p>
+    <p class="ff-api-status" id="ff-api-status">API…</p>
+  </aside>
+
+  <main id="ff-main">
+    <section id="ff-builder" class="ff-builder" tabindex="0">
+      <div class="ff-settings">
+        <label class="ff-field"><span>Название</span>
+          <input id="ff-name" maxlength="90" placeholder="Название цепочки" required></label>
+        <label class="ff-field"><span>Команда</span>
+          <input id="ff-command" maxlength="60" autocomplete="off" placeholder="например boss-review">
+          <small id="ff-command-hint">Будет создана из названия при сохранении</small></label>
+      </div>
+
+      <div class="ff-toolbar">
+        <button type="button" id="ff-save" class="ff-btn primary">Сохранить</button>
+        <button type="button" id="ff-validate" class="ff-btn secondary">Проверить схему</button>
+        <button type="button" id="ff-run" class="ff-btn secondary">Запустить цепочку</button>
+        <button type="button" id="ff-diagram" class="ff-btn secondary">Диаграмма</button>
+        <button type="button" id="ff-reset" class="ff-btn ghost" hidden>Сбросить черновик</button>
+        <span class="ff-draft" id="ff-draft">Сохранено</span>
+      </div>
+
+      <div class="ff-notice" id="ff-notice" role="alert" hidden></div>
+
+      <div class="ff-published" id="ff-published" hidden>
+        Доступна в чате <code>@flow/…</code>
+      </div>
+
+      <div class="ff-toolbar palette">
+        <span class="ff-palette-label">Перетащите блок</span>
+        <button type="button" class="ff-btn secondary" data-node="add" data-key="enter">+ USER ENTER</button>
+        <button type="button" class="ff-btn secondary" data-node="add" data-key="agent">+ АГЕНТ</button>
+        <button type="button" class="ff-btn secondary" data-node="add" data-key="mixer">+ MIXER</button>
+        <button type="button" class="ff-btn secondary" data-node="add" data-key="result">+ USER RESULT</button>
+        <div class="ff-zoom">
+          <button type="button" class="ff-btn ghost" data-action="zoom" data-step="-1" aria-label="Уменьшить">−</button>
+          <button type="button" class="ff-btn ghost" data-action="fit">Вписать</button>
+          <button type="button" class="ff-btn ghost" data-action="zoom" data-step="1" aria-label="Увеличить">+</button>
+        </div>
+      </div>
+
+      <div class="ff-viewport" id="ff-viewport" aria-label="Полотно pipeline">
+        <div class="ff-extent">
+          <div class="ff-stage">
+            <svg class="ff-wires" aria-label="Связи" focusable="false">
+              <defs>
+                <marker id="ff-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker>
+                <marker id="ff-tip-return" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker>
+              </defs>
+              <g id="ff-traces"></g>
+            </svg>
+            <div class="ff-nodes"></div>
+            <svg class="ff-grips" aria-hidden="true"><g id="ff-grips"></g><path id="ff-rubber"/></svg>
+            <div id="ff-ghost" hidden></div>
+          </div>
+        </div>
+      </div>
+      <p class="ff-hint" id="ff-hint" role="status"></p>
+      <details class="ff-links">
+        <summary>Связи на схеме <span id="ff-edge-count"></span></summary>
+        <div id="ff-edge-list"></div>
+      </details>
+    </section>
+
+    <section id="ff-run-panel">
+      <header class="ff-run-head">
+        <h3>Прогон</h3>
+        <span id="ff-run-status" class="ff-run-status">нет прогона</span>
+        <button type="button" id="ff-cancel" class="ff-btn ghost">Отменить</button>
+      </header>
+      <label class="ff-field"><span>История цепочки</span>
+        <select id="ff-history" aria-label="История цепочки"></select></label>
+      <div id="ff-metrics" class="ff-note" hidden></div>
+      <label class="ff-field"><span>Вход прогона</span>
+        <textarea id="ff-run-input" rows="3" placeholder="Текст задачи, или JSON-объект для типизированных контрактов"></textarea></label>
+      <div id="ff-pending" class="ff-pending" hidden></div>
+      <div id="ff-result" class="ff-result" hidden></div>
+      <button id="ff-retry" type="button" class="ff-btn secondary" hidden>Повторить шаг</button>
+      <div id="ff-steps" class="ff-steps"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="ff-dialog"></dialog>
+<div id="ff-toast" role="status" hidden></div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

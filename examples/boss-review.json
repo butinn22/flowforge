@@ -1,0 +1,363 @@
+{
+  "version": 2,
+  "command": "boss-review",
+  "name": "Boss · Reviewer · Executor",
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "enter",
+      "name": "Запрос пользователя",
+      "x": 44,
+      "y": 62,
+      "ports": {},
+      "mode": "start",
+      "prompt": ""
+    },
+    {
+      "id": "boss",
+      "kind": "agent",
+      "name": "Boss · постановка",
+      "x": 325,
+      "y": 62,
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "provider": "",
+      "modelId": "",
+      "effort": "",
+      "prompt": "Используй Input (JSON) как текущую задачу. Сформулируй цель и критерии приёмки."
+    },
+    {
+      "id": "review",
+      "kind": "agent",
+      "name": "Reviewer · план",
+      "x": 606,
+      "y": 62,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "provider": "",
+      "modelId": "",
+      "effort": "",
+      "prompt": "Используй Input (JSON) как текущую задачу. Составь план исполнения. Сохрани цель и критерии."
+    },
+    {
+      "id": "execute",
+      "kind": "agent",
+      "name": "Executor",
+      "x": 887,
+      "y": 62,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan",
+          "result",
+          "evidence"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "provider": "",
+      "modelId": "",
+      "effort": "",
+      "prompt": "Используй Input (JSON) как текущую задачу. Выполни план. Сохрани цель, критерии и план. Если есть комментарий пользователя, учти его при доработке."
+    },
+    {
+      "id": "approval",
+      "kind": "enter",
+      "name": "Согласование",
+      "x": 887,
+      "y": 307,
+      "ports": {},
+      "mode": "approval",
+      "prompt": "Согласовать результат исполнителя или вернуть на доработку?"
+    },
+    {
+      "id": "mixer",
+      "kind": "mixer",
+      "name": "Выбор маршрута",
+      "x": 606,
+      "y": 307,
+      "ports": {}
+    },
+    {
+      "id": "verify",
+      "kind": "agent",
+      "name": "Reviewer · проверка",
+      "x": 325,
+      "y": 307,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan",
+          "result",
+          "evidence"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "review": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result",
+          "evidence",
+          "review"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "provider": "",
+      "modelId": "",
+      "effort": "",
+      "prompt": "Используй Input (JSON) как текущую задачу. Сверь результат с критериями и доказательствами. Сохрани результат, доказательства и своё заключение."
+    },
+    {
+      "id": "final",
+      "kind": "agent",
+      "name": "Boss · ответ",
+      "x": 44,
+      "y": 307,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "review": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "result",
+          "evidence",
+          "review"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "provider": "",
+      "modelId": "",
+      "effort": "",
+      "prompt": "Используй Input (JSON) как текущую задачу. Подготовь окончательный ответ на основе заключения Reviewer."
+    },
+    {
+      "id": "result",
+      "kind": "result",
+      "name": "Итоговый ответ",
+      "x": 44,
+      "y": 502,
+      "ports": {}
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "boss",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "priority": 100,
+      "comment": "Задание",
+      "instruction": ""
+    },
+    {
+      "from": "boss",
+      "to": "review",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "priority": 100,
+      "comment": "Критерии",
+      "instruction": ""
+    },
+    {
+      "from": "review",
+      "to": "execute",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "priority": 100,
+      "comment": "План работы",
+      "instruction": ""
+    },
+    {
+      "from": "execute",
+      "to": "approval",
+      "fromPort": "bottom:2",
+      "toPort": "top:2",
+      "priority": 100,
+      "comment": "Результат",
+      "instruction": ""
+    },
+    {
+      "from": "approval",
+      "to": "mixer",
+      "fromPort": "left:2",
+      "toPort": "right:2",
+      "priority": 100,
+      "comment": "Решение",
+      "instruction": ""
+    },
+    {
+      "from": "mixer",
+      "to": "verify",
+      "fromPort": "left:2",
+      "toPort": "right:2",
+      "condition": {
+        "op": "eq",
+        "path": "approved",
+        "value": true
+      },
+      "priority": 10,
+      "comment": "Согласовано",
+      "instruction": ""
+    },
+    {
+      "from": "mixer",
+      "to": "execute",
+      "fromPort": "top:3",
+      "toPort": "bottom:1",
+      "condition": {
+        "op": "eq",
+        "path": "approved",
+        "value": false
+      },
+      "feedback": true,
+      "limit": 2,
+      "priority": 20,
+      "comment": "На доработку",
+      "instruction": "Учти комментарий пользователя и исправь результат."
+    },
+    {
+      "from": "verify",
+      "to": "final",
+      "fromPort": "left:2",
+      "toPort": "right:2",
+      "priority": 100,
+      "comment": "Проверено",
+      "instruction": ""
+    },
+    {
+      "from": "final",
+      "to": "result",
+      "fromPort": "bottom:2",
+      "toPort": "top:2",
+      "priority": 100,
+      "comment": "Ответ пользователю",
+      "instruction": ""
+    }
+  ]
+}

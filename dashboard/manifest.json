@@ -1,0 +1,13 @@
+{
+  "name": "flowforge",
+  "label": "FlowForge",
+  "description": "Визуальные цепочки из агентов Hermes: контракты JSON, условные переходы, обратная связь, лог прогона",
+  "icon": "Zap",
+  "version": "1.1.0",
+  "tab": {
+    "path": "/flowforge",
+    "position": "end"
+  },
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}

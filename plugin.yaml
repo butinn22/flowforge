@@ -1,0 +1,28 @@
+name: flowforge
+version: "1.1.0"
+manifest_version: 2
+description: "FlowForge — визуальные цепочки (pipeline) из агентов Hermes с JSON-контрактами на вход/выход, условными переходами, обратной связью и живым логом прогона."
+author: "butinn22 + Hermes"
+license: MIT
+requires_hermes: ">=0.23.0"
+kind: standalone
+tags: [workflow, pipeline, multi-agent, visual, contracts]
+capabilities: []
+python_dependencies: ["jsonschema>=4.18,<5", "filelock>=3.12,<5", "psutil>=5.9,<8", "fastapi>=0.110,<1", "PyYAML>=6,<7"]
+provides_tools: [flow_list, flow_get, flow_save, flow_validate, flow_run, flow_resume, flow_control, flow_runs, flow_diagram]
+config_schema:
+  step_timeout_seconds:
+    type: int
+    default: 900
+    label: "Таймаут шага, сек"
+    description: "Сколько ждать один агент шага, прежде чем считать прогон упавшим."
+  max_turns:
+    type: int
+    default: 60
+    label: "Лимит ходов агента в шаге"
+    description: "Передаётся как --max-turns дочернему hermes."
+  agent_cwd:
+    type: str
+    default: ""
+    label: "Рабочая папка агентов"
+    description: "Куда запускаются шаги. Пусто — текущая папка процесса Hermes."

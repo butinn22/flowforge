@@ -1,0 +1,644 @@
+{
+  "version": 2,
+  "command": "boss-review",
+  "name": "Boss · Reviewer · Executor",
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "enter",
+      "name": "Запрос пользователя",
+      "x": 28,
+      "y": 28,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "raw_user_request": {
+            "type": "string"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "text"
+            ]
+          },
+          {
+            "required": [
+              "raw_user_request"
+            ]
+          }
+        ]
+      },
+      "outputSchema": null,
+      "ports": {},
+      "agentId": "",
+      "prompt": "",
+      "mode": "start"
+    },
+    {
+      "id": "boss",
+      "kind": "agent",
+      "name": "Boss · постановка",
+      "x": 599,
+      "y": 65,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "prompt": "Используй Input (JSON) как текущую задачу (поле task). Сформулируй цель и критерии приёмки.\ngoal — что именно должно быть создано. criteria — нумерованный список проверяемых критериев: какие файлы/артефакты ожидаются и каким действием проверяется каждый пункт.\nНе придумывай дополнительные артефакты и требования. Если файлы не нужны, проверяй содержание ответа.",
+      "provider": "deepseek",
+      "modelId": "deepseek-flash",
+      "effort": "",
+      "isolated": true,
+      "toolsets": "todo"
+    },
+    {
+      "id": "review",
+      "kind": "agent",
+      "name": "Reviewer · план",
+      "x": 928,
+      "y": 66,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "criteria": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "plan": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan"
+        ]
+      },
+      "ports": {
+        "bottom:2": {
+          "direction": "in",
+          "schema": null
+        }
+      },
+      "agentId": "default",
+      "prompt": "Составь план исполнения, не меняй цель и критерии. Учти имеющийся результат и comment при доработке. Верни только поле plan.",
+      "provider": "deepseek",
+      "modelId": "deepseek-flash",
+      "effort": "",
+      "isolated": true,
+      "toolsets": "todo"
+    },
+    {
+      "id": "execute",
+      "kind": "agent",
+      "name": "Executor",
+      "x": 1235,
+      "y": 53,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "criteria": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "plan": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan",
+          "result",
+          "evidence",
+          "files"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "prompt": "Используй Input (JSON) как текущую задачу. Выполни план по-настоящему: создай файлы и проверь их, если это требуется задачей. Для текстового ответа не создавай файлы.\nЕсли есть комментарий пользователя (comment) — учти его при доработке.\nfiles — абсолютные пути созданных/изменённых файлов (пустой массив, если файлов нет).\nevidence — что именно ты запускал и что увидел: команды, вывод, ошибки.",
+      "provider": "deepseek",
+      "modelId": "deepseek-flash",
+      "effort": "",
+      "confirmBefore": true,
+      "isolated": true,
+      "toolsets": "file,terminal"
+    },
+    {
+      "id": "approval",
+      "kind": "enter",
+      "name": "Согласование",
+      "x": 1103,
+      "y": 370,
+      "inputSchema": null,
+      "outputSchema": null,
+      "ports": {},
+      "agentId": "",
+      "prompt": "Согласовать результат исполнителя или вернуть на доработку?",
+      "mode": "approval"
+    },
+    {
+      "id": "mixer",
+      "kind": "mixer",
+      "name": "Выбор маршрута",
+      "x": 852,
+      "y": 417,
+      "inputSchema": null,
+      "outputSchema": null,
+      "ports": {},
+      "agentId": "",
+      "prompt": ""
+    },
+    {
+      "id": "verify",
+      "kind": "agent",
+      "name": "Reviewer · проверка",
+      "x": 383,
+      "y": 351,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string"
+          },
+          "criteria": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "comment": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "goal",
+          "criteria",
+          "plan",
+          "result",
+          "evidence"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "evidence": {
+            "type": "string",
+            "x-flowforge-from-input": true
+          },
+          "review": {
+            "type": "string",
+            "pattern": "^(PASS|FAIL)\\b"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-flowforge-from-input": true
+          }
+        },
+        "required": [
+          "result",
+          "evidence",
+          "review",
+          "files"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "prompt": "Независимо проверь result и evidence по каждому критерию, пересчитай вычисления. Не вызывай инструменты, не изменяй файлы. Для файлов проверь заявленные пути и свидетельства чтения в evidence. Явно укажи, что проверял по отчёту исполнителя. При недостаточных доказательствах верни FAIL. Верни только поле review, начни с PASS или FAIL и обоснуй.",
+      "provider": "deepseek",
+      "modelId": "deepseek-flash",
+      "effort": "",
+      "isolated": true,
+      "toolsets": "todo"
+    },
+    {
+      "id": "final",
+      "kind": "agent",
+      "name": "Boss · ответ",
+      "x": 49,
+      "y": 358,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "review": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "result",
+          "evidence",
+          "review"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-flowforge-from-input": true
+          }
+        },
+        "required": [
+          "answer"
+        ]
+      },
+      "ports": {},
+      "agentId": "default",
+      "prompt": "Верни только поле answer. Следуй формату исходной цели. Для простого вопроса дай краткий ответ без пересказа процесса. При FAIL явно сообщи о недостатках. Для задач с файлами укажи пути и краткую проверку.",
+      "provider": "deepseek",
+      "modelId": "deepseek-flash",
+      "effort": "",
+      "isolated": true,
+      "toolsets": "todo"
+    },
+    {
+      "id": "result",
+      "kind": "result",
+      "name": "Итоговый ответ",
+      "x": 55,
+      "y": 563,
+      "inputSchema": null,
+      "outputSchema": null,
+      "ports": {},
+      "agentId": "",
+      "prompt": ""
+    },
+    {
+      "id": "block-73868369",
+      "kind": "agent",
+      "name": "GRILL-ME",
+      "x": 288,
+      "y": 72,
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "raw_user_request": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "task"
+            ]
+          },
+          {
+            "required": [
+              "text"
+            ]
+          },
+          {
+            "required": [
+              "raw_user_request"
+            ]
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "questions": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task",
+          "ready",
+          "questions"
+        ],
+        "if": {
+          "properties": {
+            "ready": {
+              "const": false
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "questions": {
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "questions": {
+              "maxLength": 0
+            }
+          }
+        }
+      },
+      "ports": {},
+      "agentId": "default",
+      "prompt": "Ты единственный этап цепочки, который может запросить недостающие данные у пользователя. Работай с text или raw_user_request, при повторном входе объедини task и ответ answer. Не решай задачу сам.\nПеред передачей проверь, сможет ли следующий исполнитель решить задачу без диалога с пользователем. Если нужно сначала спросить или уточнить что-либо у пользователя, задай эти вопросы СЕЙЧАС в questions, укажи ready=false. Никогда не передавай просьбу «спроси у меня» следующему агенту. Если отсутствуют обязательные исходные данные, их нельзя додумывать, заменять примерами или значениями по умолчанию.\nЗадай одним сообщением до пяти конкретных вопросов. Для необязательного выбора предложи рекомендацию. При повторном входе не спрашивай то, на что уже ответили. Когда данных достаточно и все запрошенные уточнения получены, верни ready=true, questions пустую строку, в task полную задачу со всеми условиями и ответами пользователя. Для однозначной задачи без просьбы об уточнении сразу верни ready=true.",
+      "provider": "deepseek",
+      "modelId": "deepseek-flash",
+      "effort": "medium",
+      "isolated": true,
+      "toolsets": "todo"
+    },
+    {
+      "id": "block-7ed490c4",
+      "kind": "enter",
+      "name": "USER ENTER",
+      "x": 28,
+      "y": 199,
+      "inputSchema": null,
+      "outputSchema": null,
+      "ports": {},
+      "agentId": "",
+      "prompt": "Ответьте на вопросы GRILL-ME. Ответ приходит объектом: {\"answer\": \"текст ответа\"}; сам текст задачи сохраняется отдельно и не перезаписывается.",
+      "mode": "comment"
+    }
+  ],
+  "edges": [
+    {
+      "from": "boss",
+      "to": "review",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "priority": 100,
+      "comment": "Критерии",
+      "instruction": ""
+    },
+    {
+      "from": "review",
+      "to": "execute",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "priority": 100,
+      "comment": "План работы",
+      "instruction": ""
+    },
+    {
+      "from": "execute",
+      "to": "approval",
+      "fromPort": "bottom:2",
+      "toPort": "top:2",
+      "priority": 100,
+      "comment": "Результат",
+      "instruction": ""
+    },
+    {
+      "from": "approval",
+      "to": "mixer",
+      "fromPort": "left:2",
+      "toPort": "right:2",
+      "priority": 100,
+      "comment": "Решение",
+      "instruction": ""
+    },
+    {
+      "from": "mixer",
+      "to": "verify",
+      "fromPort": "left:2",
+      "toPort": "right:2",
+      "condition": {
+        "op": "eq",
+        "path": "approved",
+        "value": true
+      },
+      "priority": 10,
+      "comment": "Согласовано",
+      "instruction": ""
+    },
+    {
+      "from": "mixer",
+      "to": "review",
+      "fromPort": "top:3",
+      "toPort": "bottom:2",
+      "condition": {
+        "op": "eq",
+        "path": "approved",
+        "value": false
+      },
+      "feedback": true,
+      "limit": 2,
+      "priority": 20,
+      "comment": "На доработку",
+      "instruction": "Учти комментарий пользователя и исправь результат."
+    },
+    {
+      "from": "verify",
+      "to": "final",
+      "fromPort": "left:2",
+      "toPort": "right:2",
+      "priority": 100,
+      "comment": "Проверено",
+      "instruction": ""
+    },
+    {
+      "from": "final",
+      "to": "result",
+      "fromPort": "bottom:2",
+      "toPort": "top:2",
+      "priority": 100,
+      "comment": "Ответ пользователю",
+      "instruction": ""
+    },
+    {
+      "from": "start",
+      "to": "block-73868369",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "priority": 100,
+      "comment": "",
+      "instruction": ""
+    },
+    {
+      "from": "block-73868369",
+      "to": "block-7ed490c4",
+      "fromPort": "right:3",
+      "toPort": "left:2",
+      "condition": {
+        "op": "eq",
+        "path": "ready",
+        "value": false
+      },
+      "priority": 10,
+      "comment": "Нужны уточнения",
+      "instruction": ""
+    },
+    {
+      "from": "block-7ed490c4",
+      "to": "block-73868369",
+      "fromPort": "right:3",
+      "toPort": "left:3",
+      "feedback": true,
+      "limit": 2,
+      "priority": 100,
+      "comment": "",
+      "instruction": ""
+    },
+    {
+      "from": "block-73868369",
+      "to": "boss",
+      "fromPort": "right:2",
+      "toPort": "left:2",
+      "condition": {
+        "op": "eq",
+        "path": "ready",
+        "value": true
+      },
+      "priority": 20,
+      "comment": "Задача ясна",
+      "instruction": ""
+    }
+  ]
+}

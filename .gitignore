@@ -1,0 +1,44 @@
+# Machine-specific settings and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+auth.json
+credentials/
+secrets/
+config.yaml
+config.yml
+.hermes/
+profiles/
+
+# Local workflow state, traces and exports
+plugin-data/
+flows.json*
+runs/
+chat-*.json
+exports/
+*.log
+*.jsonl
+*.db
+*.db-*
+*.sqlite*
+*.bak
+*.tmp
+*.lock
+
+# Development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+node_modules/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

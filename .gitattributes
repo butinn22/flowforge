@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+desktop-plugin/plugin.js linguist-generated=true
+desktop-plugin/document.html linguist-generated=true
