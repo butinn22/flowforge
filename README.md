@@ -93,7 +93,7 @@ python -m unittest discover -s tests -v
 hermes plugins doctor . --ci
 ```
 
-The build writes the bundled document and desktop JavaScript inside this checkout. Add `--install` to also copy it to the active Hermes home. Run the suite with the Hermes Python environment for native form coverage. In a standalone Python environment install the dependencies in [plugin.yaml](plugin.yaml). The two native form tests require Hermes.
+The build writes the bundled document and desktop JavaScript inside this checkout. Add `--install` to also copy it to the active Hermes home. Run the suite with the Hermes Python environment for native form coverage. In a standalone Python environment install `psutil` and `fastapi` alongside the dependencies in [plugin.yaml](plugin.yaml). The two native form tests require Hermes.
 
 To exercise both sandboxed frames, install Playwright and the HTTP test client, then run the browser test.
 

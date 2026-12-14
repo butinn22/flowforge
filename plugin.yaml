@@ -8,7 +8,8 @@ requires_hermes: ">=0.23.0"
 kind: standalone
 tags: [workflow, pipeline, multi-agent, visual, contracts]
 capabilities: []
-python_dependencies: ["jsonschema>=4.18,<5", "filelock>=3.12,<5", "psutil>=5.9,<8", "fastapi>=0.110,<1", "PyYAML>=6,<7"]
+# Hermes owns the platform-specific psutil build and the dashboard's FastAPI version.
+python_dependencies: ["jsonschema>=4.18,<5", "filelock>=3.12,<5", "PyYAML>=6,<7"]
 provides_tools: [flow_list, flow_get, flow_save, flow_validate, flow_run, flow_resume, flow_control, flow_runs, flow_diagram]
 config_schema:
   step_timeout_seconds:
